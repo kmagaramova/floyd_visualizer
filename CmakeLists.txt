@@ -1,0 +1,47 @@
+cmake_minimum_required(VERSION 3.16)
+project(floyd_visualizer CXX)
+
+set(CMAKE_SYSTEM_VERSION 10.0 CACHE STRING "" FORCE)
+set(CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION "10.0" CACHE STRING "" FORCE)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# --- Подключаем OpenGL ---
+find_package(OpenGL REQUIRED)
+
+# --- Пути к локальным библиотекам ---
+set(IMGUI_DIR ${CMAKE_SOURCE_DIR}/imgui)
+set(GLFW_DIR ${CMAKE_SOURCE_DIR}/glfw)
+
+# --- Собираем GLFW ---
+# Отключаем лишнее, чтобы GLFW собиралась быстрее
+set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+add_subdirectory(${GLFW_DIR} glfw_build)
+
+# --- Собираем ImGui ---
+add_library(imgui STATIC
+    ${IMGUI_DIR}/imgui.cpp
+    ${IMGUI_DIR}/imgui_draw.cpp
+    ${IMGUI_DIR}/imgui_tables.cpp
+    ${IMGUI_DIR}/imgui_widgets.cpp
+    ${IMGUI_DIR}/backends/imgui_impl_glfw.cpp
+    ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
+)
+target_include_directories(imgui PUBLIC ${IMGUI_DIR} ${IMGUI_DIR}/backends)
+target_link_libraries(imgui PUBLIC glfw OpenGL::GL)
+
+# --- Наше приложение ---
+# ВАЖНО: проверь, как называется файл с реализацией графа. 
+# Если он называется не Graph.cpp, а как-то иначе — поменяй здесь.
+add_executable(floyd_visualizer
+    src/visualizer.cpp
+    src/Graph.cpp    
+    src/error.cpp
+    src/main.cpp
+)
+
+target_include_directories(floyd_visualizer PRIVATE include)
+target_link_libraries(floyd_visualizer PRIVATE imgui glfw OpenGL::GL comdlg32)
